@@ -1,5 +1,86 @@
-# HEARTBEAT.md
+# HEARTBEAT.md - 运维定期任务
 
-# Keep this file empty (or with only comments) to skip heartbeat API calls.
+每次 heartbeat 触发时检查以下任务：
 
-# Add tasks below when you want the agent to check something periodically.
+---
+
+## 任务列表
+
+### 1. 每周六晚上 - OpenClaw 版本检查
+
+**触发条件**: 周六 20:00 - 23:00 之间
+**执行内容**:
+- 检查 npm 上最新版本
+- 对比当前版本 `2026.2.26`
+- 如有新版本，发送通知到运维群，等待确认后升级
+- 升级命令: `npm update -g openclaw`
+
+**通知格式**:
+```
+🔄 OpenClaw 版本更新检查
+当前版本: 2026.2.26
+最新版本: 2026.x.x
+更新内容: [changelog 摘要]
+
+是否升级？回复 "升级" 确认
+```
+
+---
+
+### 2. 每天晚上 - 记忆总结
+
+**触发条件**: 每天 22:00 - 23:00 之间
+**执行内容**:
+- 检查 `memory/YYYY-MM-DD.md` 今日日志
+- 提取重要信息保存到长期记忆文件:
+  - `infra.md` - 基础设施变更
+  - `ops.md` - 运维操作记录
+  - `lessons.md` - 故障排查经验
+  - `projects.md` - 项目进度
+- 同步到 GitHub (openclaw-unified 仓库)
+
+---
+
+### 3. 每天晚上 - 全 Agent 记忆维护
+
+**触发条件**: 每天 22:00 - 23:00 之间
+**执行内容**:
+遍历所有 agent workspace，执行记忆压缩和清理：
+
+1. **压缩 3 天前的每日日志**
+   - 保留前 20 行重要摘要
+   - 移除空行和重复内容
+   - 标注原始行数
+
+2. **删除 7 天前的每日日志**
+   - 完全清理过期日志
+
+3. **统计并报告**
+   - 记录各 agent 的上下文大小
+   - 发送汇总到运维群
+
+**执行脚本**: `scripts/memory-maintenance.sh`
+
+**通知格式**:
+```
+🧹 每日记忆维护完成
+
+| Agent | 维护前 | 维护后 | 减少 |
+|-------|--------|--------|------|
+| ops | 64K | 52K | -12K |
+| ... | ... | ... | ... |
+
+总计减少: XXK
+```
+
+---
+
+## 状态追踪
+
+上次版本检查: 2026-02-28
+上次记忆总结: (未执行)
+上次全 Agent 维护: 2026-03-06 ✅
+
+---
+
+_由 ops agent 维护_
